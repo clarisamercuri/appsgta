@@ -1,0 +1,785 @@
+<style>
+    /*custom font*/
+@import url(https://fonts.googleapis.com/css?family=Montserrat);
+
+/*basic reset*/
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    height: 100%;
+    background:  #a0979b ; /* fallback for old browsers */
+    background: -webkit-linear-gradient(to left, #d1d2d4, #2a0845); /* Chrome 10-25, Safari 5.1-6 */
+}
+
+body {
+    font-family: montserrat, arial, verdana;
+    background: transparent;
+}
+
+/*form styles*/
+#msform {
+    text-align: center;
+    position: relative;
+    margin-top: 30px;
+}
+
+
+#msform fieldset {
+    background: white;
+    border: 0 none;
+    border-radius: 20px;
+    box-shadow: 0 0 15px 1px rgba(0, 0, 0, 0.4);
+    padding: 20px 30px;
+    box-sizing: border-box;
+    width: 100%;
+
+    /*stacking fieldsets above each other*/
+    position: relative;
+}
+
+/*Hide all except first fieldset*/
+#msform fieldset:not(:first-of-type) {
+    display: none;
+}
+
+/*inputs*/
+#msform input, #msform textarea {
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 0px;
+    margin-bottom: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: montserrat;
+    color: #2C3E50;
+    font-size: 13px;
+}
+
+#msform input:focus, #msform textarea:focus {
+    -moz-box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+    border: 1px solid #692629 ;
+    outline-width: 0;
+    transition: All 0.5s ease-in;
+    -webkit-transition: All 0.5s ease-in;
+    -moz-transition: All 0.5s ease-in;
+    -o-transition: All 0.5s ease-in;
+}
+
+/*buttons*/
+#msform .action-button {
+    width: 100px;
+    background: blue ;
+    font-weight: bold;
+    color: white;
+    border: 0 none;
+    border-radius: 25px;
+    cursor: pointer;
+    padding: 10px 5px;
+    margin: 10px 5px;
+}
+#msform .action-button-submit {
+    width: 100px;
+    background: green;
+    font-weight: bold;
+    color: white;
+    border: 0 none;
+    border-radius: 25px;
+    cursor: pointer;
+    padding: 10px 5px;
+    margin: 10px 5px;
+}
+#msform .action-button:hover, #msform .action-button:focus {
+    box-shadow: 0 0 0 2px white, 0 0 0 3px #692629 ;
+}
+
+#msform .action-button-previous {
+    width: 100px;
+    background: #C5C5F1;
+    font-weight: bold;
+    color: white;
+    border: 0 none;
+    border-radius: 25px;
+    cursor: pointer;
+    padding: 10px 5px;
+    margin: 10px 5px;
+}
+
+
+
+#msform .action-button-previous:hover, #msform .action-button-previous:focus {
+    box-shadow: 0 0 0 2px white, 0 0 0 3px #C5C5F1;
+}
+
+/*headings*/
+.fs-title {
+    font-size: 18px;
+    text-transform: uppercase;
+    color: #2C3E50;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.fs-subtitle {
+    font-weight: normal;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/*progressbar*/
+#progressbar {
+    margin-bottom: 30px;
+    overflow: hidden;
+    /*CSS counters to number the steps*/
+    counter-reset: step;
+}
+
+#progressbar li {
+    list-style-type: none;
+    color: white;
+    text-transform: uppercase;
+    font-size: 9px;
+    width: 33.33%;
+    float: left;
+    position: relative;
+    letter-spacing: 1px;
+}
+
+#progressbar li:before {
+    content: counter(step);
+    counter-increment: step;
+    width: 24px;
+    height: 24px;
+    line-height: 26px;
+    display: block;
+    font-size: 12px;
+    color: #333;
+    background: white;
+    border-radius: 25px;
+    margin: 0 auto 10px auto;
+}
+
+/*progressbar connectors*/
+#progressbar li:after {
+    content: '';
+    width: 100%;
+    height: 2px;
+    background: white;
+    position: absolute;
+    left: -50%;
+    top: 9px;
+    z-index: -1; /*put it behind the numbers*/
+}
+
+#progressbar li:first-child:after {
+    /*connector not needed before the first step*/
+    content: none;
+}
+
+/*marking active/completed steps green*/
+/*The number of the step and the connector before it = green*/
+#progressbar li.active:before, #progressbar li.active:after {
+    background: #692629 ;
+    color: white;
+}
+
+
+/* Not relevant to this form */
+.dme_link {
+    margin-top: 30px;
+    text-align: center;
+}
+.dme_link a {
+    background: #FFF;
+    font-weight: bold;
+    color: #692629 ;
+    border: 0 none;
+    border-radius: 25px;
+    cursor: pointer;
+    padding: 5px 25px;
+    font-size: 12px;
+}
+
+.dme_link a:hover, .dme_link a:focus {
+    background: #C5C5F1;
+    text-decoration: none;
+}
+</style>
+<div class="container">
+    <br />
+    <h4>Nuevo presupuesto</h4>
+
+   <div class="row">
+    <div class="col-md-10 col-md-offset-3">
+                    <form action="/nuevopresupuesto" id="msform" method="POST" onsubmit="handleSubmit()">
+                    <!-- progressbar -->
+            <ul id="progressbar">
+                <li class="active">Datos del cliente</li>
+                <li>Datos del vehículo</li>
+                <li>Detalle del presupuesto</li>
+                
+            </ul>
+             <!-- fieldsets -->
+            <fieldset>
+                <h2 class="fs-title">Datos del cliente</h2>
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre completo (requerido)" onkeyup="mayusnombre(this);" autofocus required>
+                             <select class="custom-select" name="compania" id="compania">
+  <option selected>Compañía</option>
+<option value="Allianz">	Allianz	</option>
+<option value="Automóvil Club Argentino ACA">	Automóvil Club Argentino ACA	</option>
+<option value="Boston">	Boston	</option>
+<option value="Experta Seguros">	Experta Seguros	</option>
+<option value="Federación Patronal">	Federación Patronal	</option>
+<option value="Horizonte Compañía Argentina de Seguros">	Horizonte Compañía Argentina de Seguros	</option>
+<option value="La Caja">	La Caja	</option>
+<option value="La Meridional">	La Meridional	</option>
+<option value="La Perseverancia">	La Perseverancia	</option>
+<option value="La Segunda">	La Segunda	</option>
+<option value="Mapfre">	Mapfre	</option>
+<option value="Mercantil Andina">	Mercantil Andina	</option>
+<option value="Nación Seguros">	Nación Seguros	</option>
+<option value="Orbis">	Orbis	</option>
+<option value="Provincia Seguros">	Provincia Seguros	</option>
+<option value="Río Uruguay">	Río Uruguay	</option>
+<option value="Rivadavia">	Rivadavia	</option>
+<option value="San Cristobal Seguros">	San Cristobal Seguros	</option>
+<option value="Sancor seguros">	Sancor seguros	</option>
+<option value="Sura">	Sura	</option>
+<option value="Zurich">	Zurich	</option>
+
+</select>                            
+  <input class="form-check-input" type="checkbox" id="particular" name="particular" value="1" onclick="document.getElementById('compania').toggleAttribute('disabled')">
+  <label class="form-check-label" for="particular" >Particular</label>
+  <br/><br/>
+                            <input type="text" name="siniestro" class="form-control" placeholder="Siniestro">
+                            <input type="phone" name="telefono" class="form-control" placeholder="Teléfono">
+                <input type="button" name="next" id="next-nombre" class="next action-button " value="Siguiente" disabled/>
+            </fieldset>
+                        <fieldset>
+                <h2 class="fs-title">Datos del vehículo</h2>
+                                        <select class="custom-select" name="marca">
+  <option selected>Marca</option>
+  <option value="Alfa Romeo">Alfa Romeo</option>
+  <option value="Audi">Audi</option>
+  <option value="BMW">BMW</option>
+  <option value="Chery">Chery</option>
+  <option value="Chevrolet">Chevrolet</option>
+  <option value="Chrysler">Chrysler</option>
+  <option value="Citroën">Citroën</option>
+  <option value="Daewoo">Daewoo</option>
+  <option value="Dodge">Dodge</option>
+  <option value="Fiat">Fiat</option>
+  <option value="Ford">Ford</option>
+  <option value="Honda">Honda</option>
+  <option value="Hyundai">Hyundai</option>
+  <option value="Isuzu">Isuzu</option>
+  <option value="Jaguar">Jaguar</option>
+  <option value="Jeep">Jeep</option>
+  <option value="Kia Motors">Kia Motors</option>
+  <option value="Lada">Lada</option>
+  <option value="Land Rover">Land Rover</option>
+  <option value="Mazda">Mazda</option>
+  <option value="Mercedes Benz">Mercedes Benz</option>
+  <option value="Mitsubishi">Mitsubishi</option>
+  <option value="Nissan">Nissan</option>
+  <option value="Opel">Opel</option>
+  <option value="Peugeot">Peugeot</option>
+  <option value="Porsche">Porsche</option>
+  <option value="Renault">Renault</option>
+  <option value="Saab">Saab</option>
+  <option value="Seat">Seat</option>
+  <option value="Subaru">Subaru</option>
+  <option value="Suzuki">Suzuki</option>
+  <option value="Toyota">Toyota</option>
+  <option value="Volkswagen">Volkswagen</option>
+  <option value="Volvo">Volvo</option>
+  <option value="otro">Otro...</option>
+</select>
+               <br/><input type="text" name="modelo" class="form-control" placeholder="Modelo">
+                                           <input type="text" name="dominio" class="form-control" placeholder="Dominio (requerido)" maxlength="10" onkeyup="mayus(this);" required>
+                            <input type="text" name="color" class="form-control" placeholder="Color">
+
+                <input type="button" name="previous" class="previous action-button-previous " value="Anterior"/>
+                <input type="button" name="next" id="next-dominio" class="next action-button " value="Siguiente" disabled/>
+            </fieldset>
+            <fieldset>
+                <h2 class="fs-title">Detalle del presupuesto</h2>
+  <div class="row">
+    {{#each valoresconfig}}
+<p style="text-align:start; font-size:small">
+    <b>Chapa (día x ARS):</b> $<span id="chapa_dia" name="chapa_dia">{{chapa_dia}}</span><br/>
+<b>Pintura (paño x ARS):</b> $<span name="pintura_pano" id="pintura_pano">{{pintura_pano}}</span><br/>
+<b>Mecánica (hora x ARS):</b> $<span name="mecanica_hora" id="mecanica_hora" >{{mecanica_hora}}</span></p>
+{{/each}}
+</div>
+<br/>
+
+<h5><b>A REPARAR</b></h5>
+<div id="piezas_reparar">
+
+</div>
+<button class="btn btn-primary" onclick="addPart()"><i class="fa fa-plus medium"></i> Agregar pieza</button>
+<br /><br />
+<hr class="hr" />
+
+<br />
+
+<h5><b>A CAMBIAR</b></h5>
+<div id="piezas_cambiar">
+
+</div>
+       <button class="btn btn-primary" onclick="addPart2()"><i class="fa fa-plus medium"></i> Agregar pieza</button>
+                <br /><br />
+     <hr class="hr" />
+           
+<div class="form-group">
+<h5 >Franquicia <small>(opcional)</small></h5> 
+<input type="text" name="franquicia" id="franquicia" placeholder="$" class="form-control">
+                </div>
+<div class="form-group">
+<h5 >Observación para el taller <small>(opcional)</small></h5> 
+<input type="text" name="observacion" id="observacion" class="form-control">
+                </div>                
+<br />
+<h4>Total: $<span name="total" type="input" id="total" style="font-size:1em"></span>.-</h4>
+<br/>
+<input name="total_presupuesto" style="display:none" id="total_presupuesto">
+
+                <input type="button" name="previous" class="previous action-button-previous" value="Anterior"/>
+                <input type="button" name="submit" class="submit action-button-submit" value="Confirmar" id="btnsubmit"/>
+
+                    
+
+            </fieldset>
+
+            <!--
+                    <div class="row" id="datosprincipales">
+                    <div class="col">
+                    <h4>Datos del cliente</h4>
+                        <div class="form-group">
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" autofocus required>
+                        </div>
+                        <div class="form-group">
+                            <div class="row" style="justify-content: space-around;" >
+                             <select class="custom-select" name="compania" id="compania" style="width:80px">
+  <option selected>Compañía</option>
+<option value="Allianz">	Allianz	</option>
+<option value="Automóvil Club Argentino ACA">	Automóvil Club Argentino ACA	</option>
+<option value="Boston">	Boston	</option>
+<option value="Experta Seguros">	Experta Seguros	</option>
+<option value="Federación Patronal">	Federación Patronal	</option>
+<option value="Horizonte Compañía Argentina de Seguros">	Horizonte Compañía Argentina de Seguros	</option>
+<option value="La Caja">	La Caja	</option>
+<option value="La Meridional">	La Meridional	</option>
+<option value="La Perseverancia">	La Perseverancia	</option>
+<option value="La Segunda">	La Segunda	</option>
+<option value="Mapfre">	Mapfre	</option>
+<option value="Mercantil Andina">	Mercantil Andina	</option>
+<option value="Nación Seguros">	Nación Seguros	</option>
+<option value="Orbis">	Orbis	</option>
+<option value="Provincia Seguros">	Provincia Seguros	</option>
+<option value="Río Uruguay">	Río Uruguay	</option>
+<option value="Rivadavia">	Rivadavia	</option>
+<option value="San Cristobal Seguros">	San Cristobal Seguros	</option>
+<option value="Sancor seguros">	Sancor seguros	</option>
+<option value="Sura">	Sura	</option>
+<option value="Zurich">	Zurich	</option>
+
+</select>                            <div class="form-check form-check-inline">
+  <input class="form-check-input" type="checkbox" id="particular" name="particular" value="1" onclick="document.getElementById('compania').toggleAttribute('disabled')">
+  <label class="form-check-label" for="particular" style="color: rgb(118,118,118);" >Particular</label>
+</div>
+</div>
+                        </div>
+                         <div class="form-group">
+                            <input type="text" name="siniestro" class="form-control" placeholder="Siniestro">
+                        </div>
+                      <div class="form-group">
+                            <input type="phone" name="telefono" class="form-control" placeholder="Teléfono">
+                        </div>
+                        </div>
+                         <div class="col">
+                    <h4>Datos del vehículo</h4>
+                        <div class="form-group">
+                        <select class="custom-select" name="marca">
+  <option selected>Marca</option>
+  <option value="Alfa Romeo">Alfa Romeo</option>
+  <option value="Audi">Audi</option>
+  <option value="BMW">BMW</option>
+  <option value="Chery">Chery</option>
+  <option value="Chevrolet">Chevrolet</option>
+  <option value="Chrysler">Chrysler</option>
+  <option value="Citroën">Citroën</option>
+  <option value="Daewoo">Daewoo</option>
+  <option value="Dodge">Dodge</option>
+  <option value="Fiat">Fiat</option>
+  <option value="Ford">Ford</option>
+  <option value="Honda">Honda</option>
+  <option value="Hyundai">Hyundai</option>
+  <option value="Isuzu">Isuzu</option>
+  <option value="Jaguar">Jaguar</option>
+  <option value="Jeep">Jeep</option>
+  <option value="Kia Motors">Kia Motors</option>
+  <option value="Lada">Lada</option>
+  <option value="Land Rover">Land Rover</option>
+  <option value="Mazda">Mazda</option>
+  <option value="Mercedes Benz">Mercedes Benz</option>
+  <option value="Mitsubishi">Mitsubishi</option>
+  <option value="Nissan">Nissan</option>
+  <option value="Opel">Opel</option>
+  <option value="Peugeot">Peugeot</option>
+  <option value="Porsche">Porsche</option>
+  <option value="Renault">Renault</option>
+  <option value="Saab">Saab</option>
+  <option value="Seat">Seat</option>
+  <option value="Subaru">Subaru</option>
+  <option value="Suzuki">Suzuki</option>
+  <option value="Toyota">Toyota</option>
+  <option value="Volkswagen">Volkswagen</option>
+  <option value="Volvo">Volvo</option>
+  <option value="otro">Otro...</option>
+</select>
+</div>
+                        <div class="form-group">
+                            <input type="text" name="modelo" class="form-control" placeholder="Modelo">
+                        </div>
+                      <div class="form-group">
+                            <input type="text" name="dominio" class="form-control" placeholder="Dominio" maxlength="10" onkeyup="mayus(this);" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="color" class="form-control" placeholder="Color">
+                        </div>
+                        </div>
+                        </div>
+                        <br />-->
+                        <!--
+                        <div class="row">
+                        <div class="col">
+
+                        <h4>Detalle de presupuesto</h4>
+                        <br/>
+<div class="row">
+<div class="col">
+    {{#each valoresconfig}}
+<p><b>Chapa (día x ARS):</b> $<span id="chapa_dia" name="chapa_dia">{{chapa_dia}}</span></p>
+</div>
+<div class="col">
+<p><b>Pintura (paño x ARS):</b> $<span name="pintura_pano" id="pintura_pano">{{pintura_pano}}</span></p>
+</div>
+<div class="col">
+<p><b>Mecánica (hora x ARS):</b> $<span name="mecanica_hora" id="mecanica_hora" >{{mecanica_hora}}</span></p>
+</div>
+{{/each}}
+</div>
+<br/>
+
+<h5>A reparar</h5>
+<div id="piezas_reparar">
+
+</div>
+<button class="btn btn-primary" onclick="addPart()"><i class="fa fa-plus medium"></i> Agregar pieza</button>
+<br /><br /><br />
+
+<h5>A cambiar</h5>
+<div id="piezas_cambiar">
+
+</div>
+       <button class="btn btn-primary" onclick="addPart2()"><i class="fa fa-plus medium"></i> Agregar pieza</button>
+                <br /><br />
+                
+<div class="form-group">
+<h5 >Franquicia <small>(opcional)</small></h5> 
+<input type="text" name="franquicia" id="franquicia" placeholder="$" class="form-control">
+                </div>
+<div class="form-group">
+<h5 >Observación para el taller <small>(opcional)</small></h5> 
+<input type="text" name="observacion" id="observacion" class="form-control">
+                </div>                
+<br />
+<h4>Total: $<span name="total" type="input" id="total" style="font-size:1em"></span>.-</h4>
+<br/>
+<input name="total_presupuesto" style="display:none" id="total_presupuesto">
+                        <div class="form-group">
+                            <button class="btn btn-success btn-block" id="btnsubmit">
+                                Confirmar presupuesto
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <a class="btn btn-secondary btn-block" href="/ordenes">
+                                Regresar al listado
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+-->
+</form>
+    </div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.3/jquery.easing.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@x.x.x/dist/select2-bootstrap4.min.css">
+<script>
+    
+    var i= 0;
+    var j=0;
+    $("[name='marca']").select2({
+       theme: 'bootstrap4',
+       tags:true
+    });
+    $("[name='compania']").select2({
+       theme: 'bootstrap4',
+       tags:true
+    });
+  document.addEventListener('DOMContentLoaded', async function() {
+   document.getElementById('total_presupuesto').value =0;
+   document.getElementById('total').innerHTML = Number(0);
+  });
+       function handleSubmit(){
+        document.getElementById("btnsubmit").setAttribute("disabled","disabled");
+        document.getElementById("btnsubmit").innerHTML="<div class='spinner-border spinner-border-sm' role='status'></div>";
+        setTimeout(()=> {document.getElementById("btnsubmit").innerHTML="<i class='fas fa-check'></i>";}, 6000)
+       }
+function handleChange(){
+    event.preventDefault();
+    let k=0
+    let l=0
+    let total = 0
+    let total_chapa_r = 0
+    let total_pintura_r = 0
+    let total_mecanica_r = 0
+    let total_repuesto_r = 0
+    let total_chapa_c = 0
+    let total_pintura_c = 0
+    let total_mecanica_c = 0
+    let total_repuesto_c = 0
+    for (k=0; k < 50; k++) {
+        if ((document.getElementById("piezar"+k+""))!=null && (document.getElementById("piezar"+k+""))!= ''){
+        total_chapa_r = total_chapa_r + (Number(document.getElementById("chapa"+k+"").value))*(Number(document.getElementById("chapa_dia").innerHTML))
+        total_pintura_r = total_pintura_r + (Number(document.getElementById("pintura"+k+"").value))*(Number(document.getElementById("pintura_pano").innerHTML))
+        total_mecanica_r = total_mecanica_r + (Number(document.getElementById("mecanica"+k+"").value ))*(Number(document.getElementById("mecanica_hora").innerHTML))
+        total_repuesto_r = total_repuesto_r + (Number(document.getElementById("repuesto"+k+"").value ))
+        }
+}
+for (l=0; l < 50; l++) {
+
+            if ((document.getElementById("piezac"+l+""))!=null  && (document.getElementById("piezac"+l+""))!= ''){
+  total_chapa_c = total_chapa_c + (Number(document.getElementById("chapa_c"+l+"").value ))*(Number(document.getElementById("chapa_dia").innerHTML));
+        total_pintura_c = total_pintura_c + (Number(document.getElementById("pintura_c"+l+"").value ))*(Number(document.getElementById("pintura_pano").innerHTML))
+        total_mecanica_c = total_mecanica_c + (Number(document.getElementById("mecanica_c"+l+"").value ))*(Number(document.getElementById("mecanica_hora").innerHTML))
+        total_repuesto_c = total_repuesto_c + (Number(document.getElementById("repuesto_c"+l+"").value ))
+}
+}
+    
+total = total_chapa_r + total_pintura_r + total_mecanica_r + total_repuesto_r + total_chapa_c + total_pintura_c + total_mecanica_c + total_repuesto_c 
+document.getElementById('total').innerHTML = total;
+document.getElementById('total_presupuesto').value = total;
+
+}
+
+function addPart(){
+    document.getElementById("piezas_reparar").insertAdjacentHTML("beforeend",
+                 '<div class="form-group" id="'+i+'">'+
+' <div class="row">'+
+'<div class="col-sm-3">'+
+'<label>Pieza</label>'+
+'<select class="custom-select" name="pieza_reparar" id="piezar'+i+'" required>'+
+'<option selected disabled>Seleccionar...</option>'+
+' {{#each piezas}}'+
+'<option value="{{nombre_pieza}}"  id="{{nombre_pieza}}">{{nombre_pieza}}</option>'+
+'{{/each}}'+
+'</select>'+
+'</div>'+
+'<div class="col-4">'+
+'<label>Chapa (días)</label>'+
+'<input type="text" name="chapa_reparar" id="chapa'+i+'" placeholder="Ej. 0.25" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+
+'<div class="col-4">'+
+'<label>Pintura (paños)</label>'+
+'<input type="text" name="pintura_reparar" id="pintura'+i+'" placeholder="Ej. 0.25" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+    
+'<div class="col-4">'+
+'<label>Mecánica (horas)</label>'+
+'<input type="text" name="mecanica_reparar" id="mecanica'+i+'" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+
+'<div class="col-sm-2">'+
+'<label>Varios (ARS)</label>'+
+'<input type="text" name="repuesto_reparar" id="repuesto'+i+'" class="form-control"  onchange="handleChange()" >'+
+'</div>'+
+'<div class="col-sm-1">'+
+'<br />'+
+'<button class="btn btn-danger form-control" onclick="deletePart('+i+',`piezas_reparar`)"><i class="fa fa-trash"></i></button>'+
+'</div>'+
+'</div>'+
+'<br/>'+
+'</div>'
+                 
+                 
+                  );
+                   $(".custom-select").select2({
+       theme: 'bootstrap4',
+       tags:true
+    });
+    i=i+1;
+    event.preventDefault();
+}
+function addPart2(){
+     document.getElementById("piezas_cambiar").insertAdjacentHTML("beforeend",
+                 '<div class="form-group" id="c'+j+'">'+
+' <div class="row">'+
+'<div class="col-sm-3">'+
+'<label>Pieza</label>'+
+'<select class="custom-select" name="pieza_cambiar" id="piezac'+j+'" required>'+
+'<option selected disabled>Seleccionar...</option>'+
+' {{#each piezas}}'+
+'<option value="{{nombre_pieza}}"  id="{{nombre_pieza}}">{{nombre_pieza}}</option>'+
+'{{/each}}'+
+'</select>'+
+'</div>'+
+'<div class="col-4">'+
+'<label>Chapa (días)</label>'+
+'<input type="text" name="chapa_cambiar" id="chapa_c'+j+'" placeholder="Ej. 0.25" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+
+'<div class="col-4">'+
+'<label>Pintura (paños)</label>'+
+'<input type="text" name="pintura_cambiar" id="pintura_c'+j+'" placeholder="Ej. 0.25" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+    
+'<div class="col-4">'+
+'<label>Mecánica (horas)</label>'+
+'<input type="text" name="mecanica_cambiar" id="mecanica_c'+j+'" class="form-control"  onchange="handleChange()" pattern="[0-9]+([.]+[0-9])?">'+
+'</div>'+
+'<div class="col-sm-2">'+
+'<label>Valor repuesto (ARS)</label>'+
+'<input type="text" name="repuesto_cambiar" id="repuesto_c'+j+'" class="form-control"  onchange="handleChange()">'+
+'</div>'+
+'<div class="col-sm-1">'+
+'<label>Eliminar</label>'+
+'<button class="btn btn-danger form-control" onclick="deletePart(`c'+j+'`,`piezas_cambiar`)"><i class="fa fa-trash"></i></button>'+
+'</div>'+
+'</div>'+
+'<br/>'+
+'</div>'
+                  );$(".custom-select").select2({
+       theme: 'bootstrap4',
+       tags:true
+    });
+                 j=j+1;
+    event.preventDefault();
+}
+
+function deletePart(y, string){
+
+    document.getElementById(y).remove();
+handleChange();
+  
+}
+
+function mayus(e) {
+    e.value = e.value.toUpperCase();
+
+    document.getElementById('next-dominio').removeAttribute('disabled');
+}
+
+function mayusnombre(e) {
+    e.value = e.value.toUpperCase();
+
+    document.getElementById('next-nombre').removeAttribute('disabled');
+}
+
+</script>
+
+<script>
+    
+//jQuery time
+var current_fs, next_fs, previous_fs; //fieldsets
+var left, opacity, scale; //fieldset properties which we will animate
+var animating; //flag to prevent quick multi-click glitches
+
+
+$(".next").click(function () {
+    if (animating) return false;
+    animating = true;
+
+    current_fs = $(this).parent();
+    next_fs = $(this).parent().next();
+
+    //activate next step on progressbar using the index of next_fs
+    $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+
+    //show the next fieldset
+    next_fs.show();
+    //hide the current fieldset with style
+    current_fs.animate({ opacity: 0 }, {
+        step: function (now, mx) {
+            //as the opacity of current_fs reduces to 0 - stored in "now"
+            //1. scale current_fs down to 80%
+            scale = 1 - (1 - now) * 0.2;
+            //2. bring next_fs from the right(50%)
+            left = (now * 50) + "%";
+            //3. increase opacity of next_fs to 1 as it moves in
+            opacity = 1 - now;
+            current_fs.css({
+                'transform': 'scale(' + scale + ')',
+                'position': 'absolute'
+            });
+            next_fs.css({ 'left': left, 'opacity': opacity });
+        },
+        duration: 800,
+        complete: function () {
+            current_fs.hide();
+            animating = false;
+        },
+        //this comes from the custom easing plugin
+        easing: 'easeInOutBack'
+    });
+});
+
+$(".previous").click(function () {
+    if (animating) return false;
+    animating = true;
+
+    current_fs = $(this).parent();
+    previous_fs = $(this).parent().prev();
+
+    //de-activate current step on progressbar
+    $("#progressbar li").eq($("fieldset").index(current_fs)).removeClass("active");
+
+    //show the previous fieldset
+    previous_fs.show();
+    //hide the current fieldset with style
+    current_fs.animate({ opacity: 0 }, {
+        step: function (now, mx) {
+            //as the opacity of current_fs reduces to 0 - stored in "now"
+            //1. scale previous_fs from 80% to 100%
+            scale = 0.8 + (1 - now) * 0.2;
+            //2. take current_fs to the right(50%) - from 0%
+            left = ((1 - now) * 50) + "%";
+            //3. increase opacity of previous_fs to 1 as it moves in
+            opacity = 1 - now;
+            current_fs.css({ 'left': left });
+            previous_fs.css({ 'transform': 'scale(' + scale + ')', 'opacity': opacity });
+        },
+        duration: 800,
+        complete: function () {
+            current_fs.hide();
+            animating = false;
+        },
+        //this comes from the custom easing plugin
+        easing: 'easeInOutBack'
+    });
+});
+
+
+    
+</script>

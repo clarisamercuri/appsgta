@@ -1,0 +1,73 @@
+ <style>
+ 
+.fc .fc-toolbar-title {
+  font-size: 1.5rem;
+};
+.fc .fc-button{
+    padding:0px;
+    font-size:0.75rem;
+}
+div.fc-view-harness.fc-view-harness-active {
+    height: 500px !important;
+}
+div.fc-bg-event.fc-event.fc-event-start.fc-event-end.fc-event-past, div.fc-bg-event.fc-event.fc-event-start.fc-event-end.fc-event-future{
+    font-size: 0.8rem;
+}
+
+.fc-col-header {
+  width:-webkit-fill-available !important;
+}
+
+.fc-toolbar-title {
+  font-size: medium !important;
+}
+
+.fc-scrollgrid-sync-table {
+  width:-webkit-fill-available !important;
+}
+
+div.fc-daygrid-body.fc-daygrid-body-unbalanced {
+    width:-webkit-fill-available !important;
+
+}
+
+</style>
+
+<div class="container-fluid">
+  <br />
+<h4>Contactos recibidos</h4>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover table-sm "  id="tablapres">
+  <thead>
+    <tr>
+            <th scope="col">Nombre</th>
+      <th scope="col">Email</th>
+      <th scope="col">Teléfono</th>
+      <th scope="col">Mensaje</th>
+      <th scope="col">Fecha de ingreso</th>
+      <th scope="col">Resuelto</th>
+            <th scope="col"></th>
+
+    </tr>
+  </thead>
+  <tbody>
+{{#each contactosrecibidos}}
+          <tr id="{{nombre}}">
+<td>{{nombre}}</td>
+      <td>{{email}}</td>
+      <td>{{telefono}}</td>
+            <td>{{mensaje}}</td>
+
+      <td>{{fecha}}</td>
+      {{#if resuelto}}<td>SI</td>
+{{else}}
+<td>NO</td>{{/if}}
+         <td><button class="btn btn-sm btn-success"><i class="fas fa-check"></i></td>
+ 
+    </tr>{{/each}}
+
+    </div>
+</div>
+
+</script>
